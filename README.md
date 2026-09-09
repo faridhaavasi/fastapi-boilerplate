@@ -1,49 +1,68 @@
 # fastapi-boilerplate
 
-A ready-to-use template for quickly starting new FastAPI projects.  
----
+A ready-to-use template for quickly starting new FastAPI projects.
 
+## Installation & Run
 
-## 📌 Installation & Run Steps
+### 1 — Clone the repository
 
-### 1 — Clone the Repository
 ```bash
 git clone https://github.com/faridhaavasi/fastapi-boilerplate.git
-and copy all file in project
+cd fastapi-boilerplate
 ```
 
-### 2 — Create `.env` File
-Create a `.env` file in the **root directory** of the project (where `Dockerfile` and `docker-compose.yml` exist) with the following content:
+### 2 — Create a `.env` file
+
+Copy the example file in the project root (next to `docker-compose.yml`):
+
+```bash
+cp .env.example .env
+```
 
 ```env
-SQLALCHEMY_DATABASE_URL=postgresql+psycopg2://user:password@localhost:5432/db_name
-JWT_SECRET_KEY=supersecretkey
+SQLALCHEMY_DATABASE_URL=postgresql+psycopg2://postgres:postgres@localhost:5432/postgres
+JWT_SECRET_KEY=change-me
+REDIS_URL=redis://localhost:6379/0
 ```
-### 3 — Create Python Virtual Environment
 
-#### **Linux / Mac**
+Use `localhost` when running the app on the host. Docker Compose overrides the database and Redis hosts to `db` and `redis` inside the backend container.
+
+### 3 — Create a virtual environment
+
+**Linux / macOS**
+
 ```bash
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 ```
-### **Windows**
+
+**Windows**
+
 ```bash
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 4 — Run With Docker Compose
-Run the application using Docker Compose from the **root directory**:
+### 4 — Run with Docker Compose
+
+From the project root:
 
 ```bash
-docker compose up --build -d
+docker compose up --build
+```
+
+The API is available at `http://localhost:8000`. Health check: `http://localhost:8000/health`.
+
+### 5 — Run tests
+
+```bash
+pytest
 ```
 
 ---
 
-## ⭐ Support
+## Support
 
-If you find this FastAPI boilerplate useful, please give it a ⭐ on GitHub! Your support helps maintain and improve this project.
-
+If you find this FastAPI boilerplate useful, please give it a star on GitHub.

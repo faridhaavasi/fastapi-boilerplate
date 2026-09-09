@@ -1,0 +1,14 @@
+.git
+.gitignore
+**/__pycache__
+**/*.pyc
+**/*.pyo
+.venv
+venv
+.env
+postgres
+*.md
+.pytest_cache
+.ruff_cache
+.mypy_cache
+tests

@@ -3,11 +3,10 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, FastAPI
 from sqlalchemy import text
 
-from app.api.v1.auth import router as auth_router
-from app.api.v1.users import router as users_router
 from app.core.config import settings
 from app.core.database import close_db, engine
 from app.core.exceptions import AppException, app_exception_handler
+from app.tools.router import router as tools_router
 
 
 @asynccontextmanager
@@ -25,8 +24,7 @@ app = FastAPI(
 app.add_exception_handler(AppException, app_exception_handler)
 
 api_router = APIRouter(prefix="/api/v1")
-api_router.include_router(auth_router)
-api_router.include_router(users_router)
+api_router.include_router(tools_router)
 app.include_router(api_router)
 
 

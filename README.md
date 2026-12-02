@@ -2,34 +2,96 @@
 
 A ready-to-use template for quickly starting new FastAPI projects.
 
-## Installation & Run
+## Project layout
 
-### 1 — Clone the repository
+```text
+app/                       # application code
+  api/v1/                  # HTTP routers
+  core/                    # config, database, security, exceptions
+  dependencies/            # FastAPI dependencies
+  models/                  # SQLAlchemy models
+  repositories/            # DB access
+  schemas/                 # Pydantic schemas
+  services/                # business logic
+  tests/                   # pytest suite
+alembic/                   # migrations
+docker-compose.yml         # shared base services
+docker-compose.dev.yml     # development overrides
+docker-compose.stage.yml   # staging overrides
+docker-compose.prod.yml    # production overrides
+```
+
+## Environments
+
+| Env   | Compose files                                      | Env file   | Notes                                      |
+|-------|----------------------------------------------------|------------|--------------------------------------------|
+| Dev   | `docker-compose.yml` + `docker-compose.dev.yml`    | `.env.dev` | reload, bind-mount, smtp4dev, open DB/Redis |
+| Stage | `docker-compose.yml` + `docker-compose.stage.yml`  | `.env.stage` | prod-like image, smtp4dev, separate ports |
+| Prod  | `docker-compose.yml` + `docker-compose.prod.yml`   | `.env.prod` | no bind-mount, no smtp4dev, DB/Redis internal |
+
+## Setup
 
 ```bash
-git clone https://github.com/faridhaavasi/fastapi-boilerplate.git
-cd fastapi-boilerplate
+git clone <repository-url>
+cd <project-directory>
 ```
 
-### 2 — Create a `.env` file
-
-Copy the example file in the project root (next to `docker-compose.yml`):
+Create env files and set secrets (`POSTGRES_PASSWORD`, `SECRET_KEY` with 32+ chars):
 
 ```bash
-cp .env.example .env
+cp .env.dev.example .env.dev
+cp .env.stage.example .env.stage
+cp .env.prod.example .env.prod
 ```
 
-```env
-SQLALCHEMY_DATABASE_URL=postgresql+psycopg2://postgres:postgres@localhost:5432/postgres
-JWT_SECRET_KEY=change-me
-REDIS_URL=redis://localhost:6379/0
+Never commit real `.env.dev` / `.env.stage` / `.env.prod`.
+
+## Run with Docker Compose
+
+### Development
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml --env-file .env.dev up --build
 ```
 
-Use `localhost` when running the app on the host. Docker Compose overrides the database and Redis hosts to `db` and `redis` inside the backend container.
+- API: `http://localhost:8000`
+- Docs: `http://localhost:8000/docs`
+- smtp4dev: `http://localhost:5000`
 
-### 3 — Create a virtual environment
+### Staging
 
-**Linux / macOS**
+```bash
+docker compose -f docker-compose.yml -f docker-compose.stage.yml --env-file .env.stage up --build -d
+```
+
+- API: `http://localhost:8001`
+- smtp4dev: `http://localhost:5001`
+
+### Production
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod up --build -d
+```
+
+- API: `http://localhost:8000` (or `APP_PORT` from `.env.prod`)
+- Configure real `SMTP_HOST` / `SMTP_PORT` in `.env.prod`
+
+### Stop
+
+```bash
+# dev
+docker compose -f docker-compose.yml -f docker-compose.dev.yml --env-file .env.dev down
+
+# stage
+docker compose -f docker-compose.yml -f docker-compose.stage.yml --env-file .env.stage down
+
+# prod
+docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod down
+```
+
+## Local virtualenv (optional)
+
+**Linux / Mac**
 
 ```bash
 python3 -m venv venv
@@ -45,24 +107,8 @@ venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 4 — Run with Docker Compose
-
-From the project root:
-
-```bash
-docker compose up --build
-```
-
-The API is available at `http://localhost:8000`. Health check: `http://localhost:8000/health`.
-
-### 5 — Run tests
-
-```bash
-pytest
-```
-
----
+For local (non-Docker) runs, point `DATABASE_URL` / `REDIS_URL` / `SMTP_*` at `localhost` in a local `.env`.
 
 ## Support
 
-If you find this FastAPI boilerplate useful, please give it a star on GitHub.
+If you find this FastAPI boilerplate useful, please give it a ⭐ on GitHub.

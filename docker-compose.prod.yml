@@ -1,0 +1,26 @@
+name: app-prod
+
+services:
+  backend:
+    build:
+      target: production
+    container_name: app-backend-prod
+    restart: always
+    environment:
+      DEBUG: "false"
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    # No source bind-mounts in production.
+    # No smtp4dev — use a real SMTP provider via env.
+
+  db:
+    container_name: app-postgres-prod
+    restart: always
+    # DB is internal-only in production (no host port publish).
+
+  redis:
+    container_name: app-redis-prod
+    restart: always
+    # Redis is internal-only in production (no host port publish).

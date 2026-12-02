@@ -1,0 +1,46 @@
+name: app-dev
+
+services:
+  backend:
+    build:
+      target: development
+    container_name: app-backend-dev
+    environment:
+      DEBUG: "true"
+      SMTP_HOST: smtp4dev
+      SMTP_PORT: "25"
+    volumes:
+      - .:/app
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    depends_on:
+      smtp4dev:
+        condition: service_started
+
+  db:
+    container_name: app-postgres-dev
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+
+  redis:
+    container_name: app-redis-dev
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+
+  smtp4dev:
+    image: rnwood/smtp4dev:v3
+    container_name: app-smtp4dev-dev
+    restart: unless-stopped
+    ports:
+      - "${SMTP4DEV_WEB_PORT:-5000}:80"
+      - "${SMTP_HOST_PORT:-2525}:25"
+    volumes:
+      - smtp4dev_data:/smtp4dev
+    environment:
+      ServerOptions__HostName: smtp4dev
+      ServerOptions__TlsMode: "None"
+    networks:
+      - app-net
+
+volumes:
+  smtp4dev_data:

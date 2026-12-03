@@ -11,13 +11,13 @@ services:
       target: production
     restart: unless-stopped
     environment:
-      APP_NAME: ${APP_NAME:-Todo API}
+      APP_NAME: ${APP_NAME:-FastAPI Boilerplate}
       DEBUG: ${DEBUG:-false}
       DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       SMTP_HOST: ${SMTP_HOST:-smtp4dev}
       SMTP_PORT: ${SMTP_PORT:-25}
-      SMTP_FROM: ${SMTP_FROM:-noreply@todo.local}
+      SMTP_FROM: ${SMTP_FROM:-noreply@example.com}
       SECRET_KEY: ${SECRET_KEY}
       ALGORITHM: ${ALGORITHM:-HS256}
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-15}

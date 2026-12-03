@@ -11,6 +11,5 @@ bcrypt==4.0.1
 python-multipart>=0.0.17
 redis>=5.2.0
 fastapi-mail>=1.4.0
-httpx>=0.28.0
 pytest>=8.3.0
 pytest-asyncio>=0.24.0

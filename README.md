@@ -1,22 +1,24 @@
-# katayoon-small-tools
+# FastAPI Boilerplate
 
-FastAPI backend with **portable apps**: each feature owns its own router, schemas, service, models, and repository.
+Empty FastAPI starter with PostgreSQL, Redis, Alembic, JWT helpers, and Docker Compose for **dev / stage / prod**.
+
+Feature code uses **portable apps**: each feature owns its router, schemas, service, models, and repository.
+
+## Stack
+
+- FastAPI + Uvicorn
+- SQLAlchemy 2 + Alembic
+- PostgreSQL 16
+- Redis 7
+- JWT / password helpers (`app/core/security.py`)
+- smtp4dev (dev & stage only)
 
 ## Project layout
 
 ```text
 app/
-  main.py                 # mounts apps under /api/v1
-  core/                   # shared infra only (config, db, security, deps)
-  tools/                  # portable app: tools
-    router.py             # /api/v1/tools
-    models.py             # registers feature models for Alembic
-    finglish_to_persian/  # one feature inside tools
-      router.py
-      schemas.py
-      service.py
-      models.py
-      repository.py
+  main.py                 # FastAPI app, /health, mounts /api/v1
+  core/                   # shared infra (config, db, security, deps, exceptions)
 alembic/                  # migrations
 docker-compose.yml        # shared base services
 docker-compose.dev.yml
@@ -26,7 +28,7 @@ docker-compose.prod.yml
 
 ### Portable app pattern
 
-Everything for a feature lives inside its package. Do **not** put feature code in global `api/`, `schemas/`, `models/`, or `services/` folders.
+Do **not** put feature code in global `api/`, `schemas/`, `models/`, or `services/` folders.
 
 ```text
 app/<app_name>/
@@ -42,14 +44,13 @@ app/<app_name>/
 
 1. Create `app/<app_name>/...`
 2. Include the app router in `app/main.py`
-3. Import models from `app/<app_name>/models.py` in `alembic/env.py` (same pattern as `app.tools.models`)
+3. Import models from `app/<app_name>/models.py` in `alembic/env.py`
 
 ### Current API
 
 | Method | Path | Description |
 |--------|------|-------------|
 | GET | `/health` | Health check (DB ping) |
-| POST | `/api/v1/tools/finglish-to-persian` | Convert Finglish text to Persian |
 
 Interactive docs: `http://localhost:8000/docs`
 
@@ -67,7 +68,7 @@ Always pass `--env-file` for the matching env. Compose substitutes `${SECRET_KEY
 
 ```bash
 git clone <repository-url>
-cd <project-directory>
+cd fastapi-boilerplate
 ```
 
 Create env files and set secrets (`POSTGRES_PASSWORD`, `SECRET_KEY` with **32+ chars**):
@@ -148,10 +149,21 @@ venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-For local (non-Docker) runs, set `DATABASE_URL` / `REDIS_URL` / `SMTP_*` to `localhost` in a local `.env`.
+For local (non-Docker) runs, copy env values into a local `.env` and point `DATABASE_URL` / `REDIS_URL` / `SMTP_*` at `localhost`.
+
+```bash
+uvicorn app.main:app --reload
+```
 
 ## Migrations
 
 On container start the app runs `alembic upgrade head`.
 
-Feature models must be imported via the app’s `models.py` so Alembic can see them (see `app/tools/models.py` and `alembic/env.py`).
+When you add models, import them in `alembic/env.py`, then:
+
+```bash
+alembic revision --autogenerate -m "describe change"
+alembic upgrade head
+```
+
+More detail: [docs/STRUCTURE.md](docs/STRUCTURE.md)

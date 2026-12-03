@@ -7,7 +7,8 @@ from app.core.config import settings
 from app.core.database import Base
 
 # Import portable-app models so Base.metadata is complete for autogenerate.
-import app.tools.models  # noqa: F401
+# Example:
+#   import app.users.models  # noqa: F401
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.DATABASE_URL.replace("%", "%%"))

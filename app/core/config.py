@@ -9,7 +9,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    APP_NAME: str = "Todo API"
+    APP_NAME: str = "FastAPI Boilerplate"
     DEBUG: bool = False
 
     DATABASE_URL: str = Field(
@@ -21,7 +21,7 @@ class Settings(BaseSettings):
 
     SMTP_HOST: str = "localhost"
     SMTP_PORT: int = 2525
-    SMTP_FROM: str = "noreply@todo.local"
+    SMTP_FROM: str = "noreply@example.com"
 
     SECRET_KEY: str = Field(
         ...,

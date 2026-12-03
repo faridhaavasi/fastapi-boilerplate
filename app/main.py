@@ -26,6 +26,7 @@ app.add_exception_handler(AppException, app_exception_handler)
 #   from app.users.router import router as users_router
 #   api_router.include_router(users_router)
 api_router = APIRouter(prefix="/api/v1")
+
 app.include_router(api_router)
 
 

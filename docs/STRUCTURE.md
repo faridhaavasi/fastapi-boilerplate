@@ -44,7 +44,7 @@ Each feature lives in its own package:
 ```text
 app/<app_name>/
   router.py
-  models.py
+  models.py        # optional
   <feature>/
     router.py
     schemas.py
@@ -64,11 +64,7 @@ from app.users.router import router as users_router
 api_router.include_router(users_router)
 ```
 
-3. Register ORM models in `alembic/env.py`:
-
-```python
-import app.users.models  # noqa: F401
-```
+3. Define ORM models in `models.py` at the app or feature level and inherit from `app.core.database.Base`. Alembic imports these modules before reading the shared metadata.
 
 4. Generate a migration:
 
@@ -111,4 +107,3 @@ HTTP Request
 2. Keep routers thin; put logic in `service.py`.
 3. API contracts live in Pydantic schemas.
 4. `core/` must not import feature apps.
-5. Import every ORM model in `alembic/env.py` before autogenerate.

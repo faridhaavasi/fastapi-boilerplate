@@ -1,20 +1,26 @@
+from importlib import import_module
 from logging.config import fileConfig
+from pathlib import Path
 
 from sqlalchemy import engine_from_config, pool
 
+import app
 from alembic import context
 from app.core.config import settings
 from app.core.database import Base
-
-# Import portable-app models so Base.metadata is complete for autogenerate.
-# Example:
-#   import app.users.models  # noqa: F401
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.DATABASE_URL.replace("%", "%%"))
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
+
+# Import models in each portable app and its features to populate Base.metadata.
+app_dir = Path(app.__file__).resolve().parent
+for models_path in sorted(app_dir.glob("*/**/models.py")):
+    if models_path.is_file():
+        module_path = models_path.relative_to(app_dir).with_suffix("")
+        import_module(".".join((app.__name__, *module_path.parts)))
 
 target_metadata = Base.metadata
 

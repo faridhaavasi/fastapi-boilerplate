@@ -33,7 +33,7 @@ Do **not** put feature code in global `api/`, `schemas/`, `models/`, or `service
 ```text
 app/<app_name>/
   router.py
-  models.py                 # import feature models for Alembic
+  models.py                 # optional ORM models
   <feature>/
     router.py
     schemas.py
@@ -44,7 +44,7 @@ app/<app_name>/
 
 1. Create `app/<app_name>/...`
 2. Include the app router in `app/main.py`
-3. Import models from `app/<app_name>/models.py` in `alembic/env.py`
+3. Define ORM models in `models.py` at the app or feature level and inherit from `app.core.database.Base`. Alembic imports those modules automatically.
 
 ### Current API
 
@@ -159,7 +159,7 @@ uvicorn app.main:app --reload
 
 On container start the app runs `alembic upgrade head`.
 
-When you add models, import them in `alembic/env.py`, then:
+After adding or changing a model, generate and review the migration before applying it.
 
 ```bash
 alembic revision --autogenerate -m "describe change"

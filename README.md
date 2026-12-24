@@ -157,7 +157,7 @@ uvicorn app.main:app --reload
 
 ## Migrations
 
-On container start the app runs `alembic upgrade head`.
+Container startup runs Uvicorn directly. Run Alembic manually when the project has migrations to apply.
 
 After adding or changing a model, generate and review the migration before applying it.
 

@@ -157,13 +157,72 @@ uvicorn app.main:app --reload
 
 ## Migrations
 
-Container startup runs Uvicorn directly. Run Alembic manually when the project has migrations to apply.
+Run these commands from the repository root. The backend starts Uvicorn directly, so apply migrations explicitly with Alembic.
 
-After adding or changing a model, generate and review the migration before applying it.
+### Apply existing migrations in development
+
+Create and configure `.env.dev` as described in [Setup](#setup), then start the services and apply the migrations already in `alembic/versions/`.
 
 ```bash
-alembic revision --autogenerate -m "describe change"
-alembic upgrade head
+docker compose -f docker-compose.yml -f docker-compose.dev.yml --env-file .env.dev up -d --build --wait
+docker compose -f docker-compose.yml -f docker-compose.dev.yml --env-file .env.dev exec backend alembic upgrade head
+docker compose -f docker-compose.yml -f docker-compose.dev.yml --env-file .env.dev exec backend alembic current
 ```
 
-More detail: [docs/STRUCTURE.md](docs/STRUCTURE.md)
+The `current` command should show the applied revision marked as `(head)`.
+
+### Generate a migration after changing a model
+
+Bring the development database up to date using the commands above. Then generate a revision:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml --env-file .env.dev exec backend alembic revision --autogenerate -m "describe model change"
+```
+
+The development container mounts the repository, so the generated file appears locally in `alembic/versions/`. Review its `upgrade()` and `downgrade()` functions, especially any table or column drops. Apply the revision and check that the database matches the models:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml --env-file .env.dev exec backend alembic upgrade head
+docker compose -f docker-compose.yml -f docker-compose.dev.yml --env-file .env.dev exec backend alembic current
+docker compose -f docker-compose.yml -f docker-compose.dev.yml --env-file .env.dev exec backend alembic check
+```
+
+Commit the reviewed revision with the model changes.
+
+### Apply migrations in staging and production
+
+Build and start the backend for the target environment as shown in [Run with Docker Compose](#run-with-docker-compose), using a checkout that includes the committed migration files. Then run the command for that environment.
+
+**Staging**
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.stage.yml --env-file .env.stage exec backend alembic upgrade head
+```
+
+**Production**
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod exec backend alembic upgrade head
+```
+
+### Roll back one revision in development
+
+Read the revision's `downgrade()` before running this command. Rolling back the initial tasks revision drops the `tasks` table and its data.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml --env-file .env.dev exec backend alembic downgrade -1
+```
+
+### Fix a missing revision
+
+If Alembic reports `Can't locate revision identified by '0002_auth_users'`, the database records a revision missing from the current checkout. To keep migrating that database, restore the original migration files for that revision and its ancestors, then run `alembic current` before applying any changes.
+
+To start with a fresh tasks database while keeping the old database, create a new database in the running development PostgreSQL container. Replace `YOUR_POSTGRES_USER` with the value of `POSTGRES_USER` from `.env.dev`. Choose an unused database name if `tasks_dev_fresh` already exists.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml --env-file .env.dev exec db createdb -U YOUR_POSTGRES_USER tasks_dev_fresh
+```
+
+Set `POSTGRES_DB=tasks_dev_fresh` in `.env.dev` (or use the name you chose). Run the commands in [Apply existing migrations in development](#apply-existing-migrations-in-development) so Compose picks up the new database and Alembic applies the initial revision.
+
+See [docs/STRUCTURE.md](docs/STRUCTURE.md) for the migration directory layout.
